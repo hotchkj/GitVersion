@@ -549,6 +549,12 @@ internal static partial class RegexPatterns
         [StringSyntax(StringSyntaxAttribute.Regex)]
         internal const string DefaultNoBumpRegexPattern = @"\+semver:\s?(none|skip)";
 
+        [StringSyntax(StringSyntaxAttribute.Regex)]
+        internal const string DefaultSuppressIncrementRegexPattern = @"\=semver:\s?(none|skip)";
+
+        [StringSyntax(StringSyntaxAttribute.Regex)]
+        internal const string DefaultExplicitIncrementRegexPattern = @"\=semver:\s?(patch|minor|major)";
+
 #if NET9_0_OR_GREATER
         [GeneratedRegex(DefaultMajorRegexPattern, Options)]
         public static partial Regex DefaultMajorRegex { get; }
@@ -587,6 +593,26 @@ internal static partial class RegexPatterns
         private static partial Regex DefaultNoBumpRegexImpl();
 
         public static Regex DefaultNoBumpRegex { get; } = DefaultNoBumpRegexImpl();
+#endif
+
+#if NET9_0_OR_GREATER
+        [GeneratedRegex(DefaultSuppressIncrementRegexPattern, Options)]
+        public static partial Regex DefaultSuppressIncrementRegex { get; }
+#else
+        [GeneratedRegex(DefaultSuppressIncrementRegexPattern, Options)]
+        private static partial Regex DefaultSuppressIncrementRegexImpl();
+
+        public static Regex DefaultSuppressIncrementRegex { get; } = DefaultSuppressIncrementRegexImpl();
+#endif
+
+#if NET9_0_OR_GREATER
+        [GeneratedRegex(DefaultExplicitIncrementRegexPattern, Options)]
+        public static partial Regex DefaultExplicitIncrementRegex { get; }
+#else
+        [GeneratedRegex(DefaultExplicitIncrementRegexPattern, Options)]
+        private static partial Regex DefaultExplicitIncrementRegexImpl();
+
+        public static Regex DefaultExplicitIncrementRegex { get; } = DefaultExplicitIncrementRegexImpl();
 #endif
     }
 

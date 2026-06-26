@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using static GitVersion.Core.RegexPatterns.AssemblyVersion;
 
 namespace GitVersion.Core.Tests;
@@ -299,6 +299,26 @@ public class RegexPatternsTests
         if (expected)
             match.Value.ShouldBe(expectedCapture);
     }
+
+    [TestCase("=semver: none", true)]
+    [TestCase("=semver:none", true)]
+    [TestCase("=semver: skip", true)]
+    [TestCase("=semver:skip", true)]
+    [TestCase("+semver: none", false)]
+    [TestCase("=semver: patch", false)]
+    [TestCase("=semver: minor", false)]
+    [TestCase("=semver: major", false)]
+    public void DefaultSuppressIncrementRegex(string input, bool expected) =>
+        RegexPatterns.VersionCalculation.DefaultSuppressIncrementRegex.IsMatch(input).ShouldBe(expected);
+
+    [TestCase("=semver: patch", true)]
+    [TestCase("=semver:minor", true)]
+    [TestCase("=semver:major", true)]
+    [TestCase("+semver: patch", false)]
+    [TestCase("=semver: none", false)]
+    [TestCase("=semver: skip", false)]
+    public void DefaultExplicitIncrementRegex(string input, bool expected) =>
+        RegexPatterns.VersionCalculation.DefaultExplicitIncrementRegex.IsMatch(input).ShouldBe(expected);
 
     [TestCase("1.2.3", true, "1.2.3")]
     [TestCase("1.2.3-alpha", true, "1.2.3-alpha")]

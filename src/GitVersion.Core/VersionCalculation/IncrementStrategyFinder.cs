@@ -25,6 +25,12 @@ internal class IncrementStrategyFinder(
         currentCommit.NotNull();
         configuration.NotNull();
 
+        // Check for absolute suppression first (=semver: none)
+        if (HasSuppressIncrement(configuration, currentCommit))
+        {
+            return VersionField.None;
+        }
+
         var commitMessageIncrement = FindCommitMessageIncrement(configuration, baseVersionSource, currentCommit, label);
 
         var defaultIncrement = configuration.Increment.ToVersionField();
@@ -89,6 +95,22 @@ internal class IncrementStrategyFinder(
         return GetIncrementForCommits(configuration,
             commits: [.. commits]
         );
+    }
+
+    private bool HasSuppressIncrement(EffectiveConfiguration configuration, ICommit currentCommit)
+    {
+        if (configuration.CommitMessageIncrementing == CommitMessageIncrementMode.Disabled)
+        {
+            return false;
+        }
+
+        if (configuration.CommitMessageIncrementing == CommitMessageIncrementMode.MergeMessageOnly && !currentCommit.IsMergeCommit)
+        {
+            return false;
+        }
+
+        var suppressRegex = RegexPatterns.VersionCalculation.DefaultSuppressIncrementRegex;
+        return suppressRegex.IsMatch(currentCommit.Message);
     }
 
     private static Regex TryGetRegexOrDefault(string? messageRegex, Regex defaultRegex) =>
